@@ -20,11 +20,10 @@ Last updated: 2026-11-25
 
 ## IN REVIEW
 
-### employee-knowledge (1/1)
+### employee-knowledge (0/1)
 
 | id | title | depends-on |
 |---|---|---|
-| EK-016 | Harden CLI error output: surrogates and traceback locals | [] |
 
 ## REWORK
 
@@ -68,6 +67,7 @@ Last updated: 2026-11-25
 | EK-012 | Add an extension point for third-party source adapters | yes — merged to main (PR #6, 65396fc, https://github.com/codcod/employee-knowledge/commit/65396fc) |
 | EK-013 | Choose a licence and a project-owned ontology namespace | yes — merged to main (local fast-forward, no MR, no remote; 753a9ca..7de854c) |
 | EK-015 | Escape source and config text in CLI output | yes — merged to main (PR #7, 1c64926, https://github.com/codcod/employee-knowledge/commit/1c64926) |
+| EK-016 | Harden CLI error output: surrogates and traceback locals | no — publish-gated |
 
 ## DROPPED
 

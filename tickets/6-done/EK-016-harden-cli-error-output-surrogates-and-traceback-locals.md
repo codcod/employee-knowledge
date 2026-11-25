@@ -167,7 +167,48 @@ prints `Unknown source id '\udcff'. Configured: […]`, exits 1, and prints no t
 
 ## Review
 
-<!-- empty until IN REVIEW -->
+Review of 2026-11-25 on `feat/EK-016-harden-cli-error-output` (`3bd27fa` after the inline
+fix and rebase).
+
+- [x] Reviewer independence (step 0): **delegated**. The orchestrator wrote the branch in
+  this session, so steps 2–4a went to a fresh independent reviewer (`hunt: angle 7 only`).
+  The orchestrator re-checked every delegated finding by hand; none were discarded.
+- [x] Stale-branch check (step 0a): `pickle doctor` warned that the branch had the ticket in
+  `3-in-development`. The branch was rebased onto `main`, and the doctor is now clean.
+- [x] Implementation audit (step 2): Tasks 1 and 2, the acceptance test and decisions 1–4 are
+  all met.
+  - `uv run pytest tests/test_cli_output.py -q`: 32 passed.
+  - Fails on `main`: on `main`'s `cli.py`, the three surrogate tests fail. Eight EK-015 tests
+    also fail, but only as a cascade: once a print crashes, the shared Rich console keeps bad
+    state for the later `CliRunner` calls in the same process. With the surrogate tests
+    deselected, `main` passes 28 of 28.
+  - The locals guard passes on `main`, as the plan expects.
+  - Full suite: 277 passed. `ruff check` and `ruff format --check` are clean.
+  - Manual check: `--source-id $'\xff'` prints `Unknown source id '\udcff'. …`, exits 1,
+    and prints no traceback.
+- [x] Correctness hunt (step 3): **host tool path**. `/code-review low` on `main...branch`
+  reported no findings, so none were discarded. The tool does not review for security, so the
+  delegated reviewer ran angle 7, with no findings in the diff. External print paths all go
+  through `_clean`, JSON output uses `ensure_ascii`, and the only entry point is `ek.cli:app`.
+- [x] Consistency audit (step 4): no contradictions. `docs/operating.md` and
+  `development/architecture.md` §8 match the code.
+- [x] Documentation audit (step 4a): coverage is met, the whole-tree sweep is clean, and no
+  docs build is configured.
+- [x] Docs-readability pass (step 4b): skipped: a two-sentence prose change, reviewed in step
+  4a.
+
+| id | severity | class | disposition | description | evidence | suggestion |
+|---|---|---|---|---|---|---|
+| F1 | non-blocking | test-gap | noted | `test_traceback_hides_locals` cannot fail on the locked typer 0.29.1, which already defaults to `False`. | `tests/test_cli_output.py`; the plan's Task 2 calls it a guard for older typer in `>=0.12,<1`. | None. It guards the version range by design. |
+| F2 | non-blocking | test-gap | fixed inline | `test_clean_escapes_surrogates` never tested the boundary pair. Its second line had no assertion, and the literal `"𐏿"` is read as one astral character (U+103FF), not two lone surrogates. | `len("𐏿") == 1` → `['0x103ff']`; `_clean(chr(0xD800)+chr(0xDFFF))` is 12 ASCII characters. | Done: `assert _clean(chr(0xD800) + chr(0xDFFF)) == "\\ud800\\udfff"`, amended into `3bd27fa`. |
+| F3 | non-blocking | other | noted | Pre-existing, outside this ticket's scope: on a non-UTF-8 stdout, any non-ASCII text crashes `_say` with a traceback. Locals stay hidden. | `PYTHONIOENCODING=ascii uv run employee-knowledge ingest examples/employees.xlsx --config examples/sources.toml --source-id 'é'` ends in `UnicodeEncodeError … 'ascii'` | None. UTF-8 consoles are the norm (PEP 538/540). |
+| F4 | non-blocking | other | noted | Pre-existing: `report-json --output` with an undecodable byte in the path raises an unhandled `OSError` (APFS Errno 92) and prints a traceback. Locals stay hidden. | `report-json --output "…/r$(printf '\xff').json"` ends in `OSError: [Errno 92] Illegal byte sequence: '…/r\udcff.json'` | None. Same theme as decision 4's limitations. |
+
+Dispositions: 1 fixed inline (F2), 3 noted (F1, F3, F4), 0 folded, 0 new tickets.
+cost: estimated S, actual S
+
+Step 7: architecture §8 is updated on the branch. No other ticket or document cites EK-016
+behaviour. Step 8: no ticket in `1-to-do/` or `2-ready/` depends on or names EK-016.
 
 ## History
 
@@ -176,3 +217,4 @@ prints `Unknown source id '\udcff'. Configured: […]`, exits 1, and prints no t
 - 2026-11-25 — plan amended inline: applicability gate F1–F3 (no surrogate in `HOSTILE`, since ingest rejects it upstream; locals test is a guard, not fail-first; WIP commit before the fails-on-main step). F4 (possible ingest crash on an undecodable file name) noted and closed as a limitation in decision 4.
 - 2026-11-25 — READY → IN DEVELOPMENT: picked up
 - 2026-11-25 — IN DEVELOPMENT → IN REVIEW: acceptance green
+- 2026-11-25 — IN REVIEW → DONE: review: no blocking findings; 1 fixed inline (F2), 3 noted (F1, F3, F4)
