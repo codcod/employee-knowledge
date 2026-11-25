@@ -13,10 +13,11 @@ Last updated: 2026-11-25
 
 ## IN DEVELOPMENT
 
-### employee-knowledge (0/1)
+### employee-knowledge (1/1)
 
 | id | title | depends-on |
 |---|---|---|
+| EK-016 | Harden CLI error output: surrogates and traceback locals | [] |
 
 ## IN REVIEW
 
@@ -38,7 +39,6 @@ Last updated: 2026-11-25
 
 | id | title | impact | complexity | cost | depends-on | family |
 |---|---|---|---|---|---|---|
-| EK-016 | Harden CLI error output: surrogates and traceback locals | medium | low | S | [] |  |
 
 ## TO DO (impact order, per child)
 

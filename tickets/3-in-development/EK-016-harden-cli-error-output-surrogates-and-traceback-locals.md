@@ -82,7 +82,12 @@ tree on an up-to-date `main`, and check that `uv run pytest` is green first.
    - typer's own usage errors (for example "path … does not exist") are printed by typer,
      outside `_clean`, as in EK-015 decision 6;
    - a literal six-character `\udcff` in source text looks the same as an escaped
-     surrogate, as with `\x1b` (EK-015 decision 6).
+     surrogate, as with `\x1b` (EK-015 decision 6);
+   - a lone surrogate cannot reach the store: ingest raises `UnicodeEncodeError` in
+     `ek.identity` (`quote`) and `ek.ingest` (the sha256 of the assertion URI) before
+     TriG is reached. So source values are not covered by this ticket, and ingesting a
+     file whose name has an undecodable byte (Linux only; APFS refuses such names) probably
+     crashes inside ingest, outside the print boundary. Not checked; recorded only.
 
 ### Tasks
 
@@ -99,10 +104,10 @@ In `src/ek/cli.py`:
 #### Task 2 — Regression tests
 
 In `tests/test_cli_output.py`, synthetic data only:
-- add `("bad\udcffid", "bad\\udcffid")` to `HOSTILE`, so the existing `report` and
-  `query` checks also cover a surrogate in a source value, employee ID and source
-  reference. If the store's TriG serialisation cannot hold a lone surrogate, cover it in
-  the next test instead and say so in the summary;
+- do **not** add a surrogate to `HOSTILE`: it feeds tests that ingest the value (which
+  fails upstream, decision 4) and create a file named after it (which APFS refuses).
+  Instead parametrise `test_review_error_echoes_argument_as_written` with one extra case,
+  `("bad\udcffid", "bad\\udcffid")`;
 - add `test_surrogate_argument_is_escaped`: invoke
   `ingest examples/employees.xlsx --config examples/sources.toml --source-id "\udcff"`
   with `CliRunner`. Assert exit code 1, that `result.exception` is a `SystemExit` (not a
@@ -110,13 +115,18 @@ In `tests/test_cli_output.py`, synthetic data only:
 - add `test_clean_escapes_surrogates`: `_clean("a\udcffb") == "a\\udcffb"`, and the
   result encodes as UTF-8;
 - add `test_traceback_hides_locals`: `assert app.pretty_exceptions_show_locals is False`.
+  This test passes on `main` with the locked typer 0.29.1; it guards against older typer
+  versions in `>=0.12,<1`, which may default the setting to `True`.
 
 ### Acceptance test
 
 ```
 uv run pytest tests/test_cli_output.py -q        # new tests pass
+git commit -am "wip"                             # commit Task 1/2 first, or the next
+                                                 # step's checkout discards the fix
+# the surrogate tests fail on main's cli.py:
 git show main:src/ek/cli.py > src/ek/cli.py && uv run pytest tests/test_cli_output.py -q
-git checkout HEAD -- src/ek/cli.py               # the new tests fail on main's cli.py
+git checkout HEAD -- src/ek/cli.py
 uv run pytest                                    # whole suite green
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -163,3 +173,5 @@ prints `Unknown source id '\udcff'. Configured: […]`, exits 1, and prints no t
 
 - 2026-11-25 — created (TO DO). source: pickle ticket new
 - 2026-11-25 — TO DO → READY: plan complete
+- 2026-11-25 — plan amended inline: applicability gate F1–F3 (no surrogate in `HOSTILE`, since ingest rejects it upstream; locals test is a guard, not fail-first; WIP commit before the fails-on-main step). F4 (possible ingest crash on an undecodable file name) noted and closed as a limitation in decision 4.
+- 2026-11-25 — READY → IN DEVELOPMENT: picked up
