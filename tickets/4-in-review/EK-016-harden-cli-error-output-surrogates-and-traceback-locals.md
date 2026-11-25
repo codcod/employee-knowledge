@@ -175,3 +175,4 @@ prints `Unknown source id '\udcff'. Configured: […]`, exits 1, and prints no t
 - 2026-11-25 — TO DO → READY: plan complete
 - 2026-11-25 — plan amended inline: applicability gate F1–F3 (no surrogate in `HOSTILE`, since ingest rejects it upstream; locals test is a guard, not fail-first; WIP commit before the fails-on-main step). F4 (possible ingest crash on an undecodable file name) noted and closed as a limitation in decision 4.
 - 2026-11-25 — READY → IN DEVELOPMENT: picked up
+- 2026-11-25 — IN DEVELOPMENT → IN REVIEW: acceptance green

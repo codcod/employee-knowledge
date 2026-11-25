@@ -13,18 +13,18 @@ Last updated: 2026-11-25
 
 ## IN DEVELOPMENT
 
+### employee-knowledge (0/1)
+
+| id | title | depends-on |
+|---|---|---|
+
+## IN REVIEW
+
 ### employee-knowledge (1/1)
 
 | id | title | depends-on |
 |---|---|---|
 | EK-016 | Harden CLI error output: surrogates and traceback locals | [] |
-
-## IN REVIEW
-
-### employee-knowledge (0/1)
-
-| id | title | depends-on |
-|---|---|---|
 
 ## REWORK
 
