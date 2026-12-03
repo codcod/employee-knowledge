@@ -452,8 +452,10 @@ the start.
   contractual/security controls.
 - The CLI prints external text (source values, references, configuration, policy and
   adapter messages, command arguments) without interpreting it as markup, and shows
-  control characters other than tab as visible escapes. Unicode format characters,
-  such as bidi overrides, are passed through unchanged.
+  control characters other than tab, and lone surrogates from undecodable bytes in
+  arguments, as visible escapes. It never prints a traceback's local variables, which
+  can hold employee data. Unicode format characters, such as bidi overrides, are passed
+  through unchanged.
 
 A production implementation needs an access-control design before real data is
 connected. A local prototype's reviewer string is not an authentication mechanism.

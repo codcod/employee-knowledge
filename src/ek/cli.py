@@ -30,7 +30,8 @@ from .query import QueryError, Scope, query_facts
 from .reconcile import build_report
 from .review import ReviewError, label, review
 
-app = typer.Typer(help="Employee Knowledge Graph")
+# Never print frame locals: they can hold employee data (older typer defaults True).
+app = typer.Typer(help="Employee Knowledge Graph", pretty_exceptions_show_locals=False)
 
 
 def store_path():
@@ -41,12 +42,13 @@ def _today():
     return datetime.now(UTC).date()
 
 
-_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f]")  # Cc except tab
+_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\ud800-\udfff]")  # Cc but tab; Cs
 
 
 def _clean(value: object) -> str:
-    """External text as written, but with control characters other than tab shown
-    as visible escapes (\\x1b, \\n), so they never reach the terminal raw."""
+    """External text as written, but with control characters other than tab, and
+    lone surrogates (undecodable argv bytes), shown as visible escapes (\\x1b, \\n,
+    \\udcff), so they never reach the terminal raw or fail to encode."""
     return _CONTROL.sub(lambda m: m[0].encode("unicode_escape").decode(), str(value))
 
 

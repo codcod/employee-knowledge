@@ -1,10 +1,11 @@
 """CLI output prints external text as written (EK-015), on synthetic data only:
 no Rich markup or emoji is interpreted, and control characters other than tab are
-shown as visible escapes."""
+shown as visible escapes, as are lone surrogates (EK-016)."""
 
 import json
 import re
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from openpyxl import Workbook
@@ -26,6 +27,8 @@ HOSTILE = [
     ("a\x9b2Jb", "a\\x9b2Jb"),
     ("two\nlines", "two\\nlines"),
 ]
+# Undecodable argv byte. Not in HOSTILE: ingest and APFS file names refuse it.
+SURROGATE = ("bad\udcffid", "bad\\udcffid")
 ESC = "Eng\x1b[31mRED"
 RAW = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f]")  # Cc except tab; \n checked apart
 
@@ -92,7 +95,7 @@ def test_config_error_echoes_source_id_as_written(tmp_path, monkeypatch, value, 
     assert_safe(CliRunner().invoke(app, args), f"Unknown source id '{shown}'", 1)
 
 
-@pytest.mark.parametrize(("value", "shown"), HOSTILE)
+@pytest.mark.parametrize(("value", "shown"), [*HOSTILE, SURROGATE])
 def test_review_error_echoes_argument_as_written(tmp_path, monkeypatch, value, shown):
     conflict_store(tmp_path, monkeypatch, "E1")
     args = ["review", "accept", value, "--reviewer", "r", "--reason", "Checked"]
@@ -174,3 +177,24 @@ def test_clean_escapes_controls_and_keeps_the_rest():
     assert _clean("a\tb") == "a\tb"
     assert _clean("\x00\x1b\x7f\x9b\n") == "\\x00\\x1b\\x7f\\x9b\\n"
     assert _clean("Ann\u202e\u200dé[b]:x:") == "Ann\u202e\u200dé[b]:x:"
+
+
+def test_surrogate_argument_is_escaped(monkeypatch, tmp_path):
+    monkeypatch.setenv("EMPLOYEE_KNOWLEDGE_STORE", str(tmp_path / "s.trig"))
+    ex = Path(__file__).parent.parent / "examples"
+    args = ["ingest", str(ex / "employees.xlsx"), "--config", str(ex / "sources.toml")]
+    result = CliRunner().invoke(app, [*args, "--source-id", "\udcff"])
+    assert result.exit_code == 1
+    assert isinstance(result.exception, SystemExit), repr(result.exception)
+    assert "Unknown source id '\\udcff'" in result.output
+
+
+def test_clean_escapes_surrogates():
+    assert _clean("a\udcffb") == "a\\udcffb"
+    # chr(): a "\ud800\udfff" literal would be read as one astral character.
+    assert _clean(chr(0xD800) + chr(0xDFFF)) == "\\ud800\\udfff"
+
+
+def test_traceback_hides_locals():
+    # Passes on typer 0.29 by default; guards older typer in >=0.12,<1.
+    assert app.pretty_exceptions_show_locals is False
