@@ -219,3 +219,4 @@ behaviour. Step 8: no ticket in `1-to-do/` or `2-ready/` depends on or names EK-
 - 2026-11-25 — IN DEVELOPMENT → IN REVIEW: acceptance green
 - 2026-11-25 — IN REVIEW → DONE: review: no blocking findings; 1 fixed inline (F2), 3 noted (F1, F3, F4)
 - 2026-12-02 — published: commit approved, `feat/EK-016-harden-cli-error-output` pushed (`cd452fc`), PR #8 opened against `main`; awaiting the human merge.
+- 2026-12-03 — merged to main (PR #8, c00f6c2, https://github.com/codcod/employee-knowledge/commit/c00f6c2)

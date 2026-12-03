@@ -9,7 +9,7 @@ hand — edit the tickets. Hand-written planning notes live in [`NOTES.md`](NOTE
 **WIP limits (per child-project):**
 - `employee-knowledge`: `3-in-development/` ≤ 1 · `4-in-review/` ≤ 1
 
-Last updated: 2026-11-25
+Last updated: 2026-12-03
 
 ## IN DEVELOPMENT
 
@@ -67,7 +67,7 @@ Last updated: 2026-11-25
 | EK-012 | Add an extension point for third-party source adapters | yes — merged to main (PR #6, 65396fc, https://github.com/codcod/employee-knowledge/commit/65396fc) |
 | EK-013 | Choose a licence and a project-owned ontology namespace | yes — merged to main (local fast-forward, no MR, no remote; 753a9ca..7de854c) |
 | EK-015 | Escape source and config text in CLI output | yes — merged to main (PR #7, 1c64926, https://github.com/codcod/employee-knowledge/commit/1c64926) |
-| EK-016 | Harden CLI error output: surrogates and traceback locals | no — publish-gated |
+| EK-016 | Harden CLI error output: surrogates and traceback locals | yes — merged to main (PR #8, c00f6c2, https://github.com/codcod/employee-knowledge/commit/c00f6c2) |
 
 ## DROPPED
 
